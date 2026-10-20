@@ -192,82 +192,101 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
   };
 
   return (
-    <footer className="w-full h-[calc(160px+env(safe-area-inset-bottom))] shrink-0 border-t border-stone-800 bg-stone-950/95 text-stone-200">
-      <div className="mx-auto grid h-full w-full max-w-2xl grid-rows-[minmax(0,1fr)_44px] gap-2 px-2 pt-2 pb-[env(safe-area-inset-bottom)]">
-        <div className="flex min-h-0 flex-col justify-center gap-1">
-          <div className="flex h-12 shrink-0 items-center justify-center gap-1.5">
-            {showHand && (isRolling ? rollingDice : activePlayer.dice).map((val, idx) => {
-              const isDiscarded = !isRolling && Boolean(gameState.discardedDice?.[activeIdx]?.includes(idx));
-              const isPlayed = !isRolling && !isDiscarded && activePlayer.used.includes(idx);
-              const isSelected = !isRolling && !isDiscarded && !isPlayed && sel.die === idx;
+    <footer className="w-full shrink-0 border-t border-stone-800/90 bg-stone-950/95 text-stone-200 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-2xl">
+      <div className="mx-auto flex flex-col items-center gap-1.5 px-3 max-w-xl w-full">
+        {/* Dice row with slipstream tokens off to the right hand side in a squarer, two-row box */}
+        {showHand && (
+          <div className="flex items-center justify-center gap-2 sm:gap-3 w-full">
+            {/* 5 Dice */}
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+              {(isRolling ? rollingDice : activePlayer.dice).map((val, idx) => {
+                const isDiscarded = !isRolling && Boolean(gameState.discardedDice?.[activeIdx]?.includes(idx));
+                const isPlayed = !isRolling && !isDiscarded && activePlayer.used.includes(idx);
+                const isSelected = !isRolling && !isDiscarded && !isPlayed && sel.die === idx;
 
-              return (
-                <button
-                  key={`hand-die-${idx}`}
-                  disabled={isRolling || isDiscarded || isPlayed || isReact}
-                  onClick={() => onSelectDie(idx)}
-                  title={
-                    isDiscarded
-                      ? `Discarded die (${val}) - skipped this round`
-                      : isPlayed
-                      ? `Played die (${val}) - already used this round`
-                      : `Select die ${val}`
-                  }
-                  className={`h-11 w-11 sm:h-12 sm:w-12 rounded-xl relative flex shrink-0 items-center justify-center border transition-all ${
-                    isDiscarded
-                      ? 'bg-stone-800/90 border-stone-700/80 text-stone-300 opacity-60 cursor-not-allowed select-none shadow-none ring-0'
-                      : isPlayed
-                      ? 'bg-stone-900 border-stone-800 text-stone-600 opacity-25'
-                      : isSelected
-                      ? 'bg-gradient-to-b from-amber-300 to-amber-500 border-amber-300 text-stone-950 shadow-lg shadow-amber-500/30 ring-2 ring-amber-300 scale-105'
-                      : 'bg-gradient-to-b from-stone-50 to-stone-200 hover:from-white hover:to-stone-100 border-stone-300 text-stone-900 shadow-md active:scale-95'
-                  } ${isRolling ? (idx % 2 === 0 ? 'animate-dice-tumble-a' : 'animate-dice-tumble-b') : ''}`}
-                  style={isRolling ? { animationDelay: `${idx * 40}ms` } : undefined}
-                >
-                  {renderDieFace(val, isDiscarded)}
-                  {isDiscarded && (
-                    <svg className="absolute inset-0 h-full w-full p-1.5 pointer-events-none" viewBox="0 0 44 44">
-                      <line x1="8" y1="8" x2="36" y2="36" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.85" />
-                      <line x1="36" y1="8" x2="8" y2="36" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.85" />
-                    </svg>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                return (
+                  <button
+                    key={`hand-die-${idx}`}
+                    disabled={isRolling || isDiscarded || isPlayed || isReact}
+                    onClick={() => onSelectDie(idx)}
+                    title={
+                      isDiscarded
+                        ? `Discarded die (${val}) - skipped this round`
+                        : isPlayed
+                        ? `Played die (${val}) - already used this round`
+                        : `Select die ${val}`
+                    }
+                    className={`h-11 w-11 sm:h-12 sm:w-12 rounded-xl relative flex shrink-0 items-center justify-center border transition-all ${
+                      isDiscarded
+                        ? 'bg-stone-800/90 border-stone-700/80 text-stone-300 opacity-60 cursor-not-allowed select-none shadow-none ring-0'
+                        : isPlayed
+                        ? 'bg-stone-900 border-stone-800 text-stone-600 opacity-25'
+                        : isSelected
+                        ? 'bg-gradient-to-b from-amber-300 to-amber-500 border-amber-300 text-stone-950 shadow-lg shadow-amber-500/30 ring-2 ring-amber-300 scale-105'
+                        : 'bg-gradient-to-b from-stone-50 to-stone-200 hover:from-white hover:to-stone-100 border-stone-300 text-stone-900 shadow-md active:scale-95'
+                    } ${isRolling ? (idx % 2 === 0 ? 'animate-dice-tumble-a' : 'animate-dice-tumble-b') : ''}`}
+                    style={isRolling ? { animationDelay: `${idx * 40}ms` } : undefined}
+                  >
+                    {renderDieFace(val, isDiscarded)}
+                    {isDiscarded && (
+                      <svg className="absolute inset-0 h-full w-full p-1.5 pointer-events-none" viewBox="0 0 44 44">
+                        <line x1="8" y1="8" x2="36" y2="36" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.85" />
+                        <line x1="36" y1="8" x2="8" y2="36" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.85" />
+                      </svg>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-          {showHand && isP2orP3 && (
-            <p className="text-[10px] sm:text-[11px] text-stone-400 font-medium text-center tracking-tight leading-none select-none">
-              One will be discarded at the end of the round
-            </p>
-          )}
-
-          <div className="flex h-7 shrink-0 items-center justify-center gap-2 px-1">
+            {/* Squarer, two-row slipstream tokens box off to the right hand side */}
             {(isTurn || isPicking || isReact) && !isBotActive && (
-              <div className="flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-950/40 px-2.5 py-0.5">
-                <span className="text-[11px] font-bold text-sky-300">Slip +1</span>
-                <button
-                  disabled={!canAdjustTokens || sel.slip <= 0}
-                  onClick={() => onAdjustTokens('slip', -1)}
-                  className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
-                  aria-label="Use less slipstream"
-                >−</button>
-                <span className="min-w-7 text-center font-mono text-xs font-black text-sky-200 tabular-nums">{sel.slip}/{activePlayer.slip}</span>
-                <button
-                  disabled={!canAdjustTokens || sel.slip >= activePlayer.slip}
-                  onClick={() => onAdjustTokens('slip', 1)}
-                  className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
-                  aria-label="Use more slipstream"
-                >+</button>
+              <div
+                className="flex flex-col justify-between p-1 rounded-xl border border-sky-500/35 bg-sky-950/50 h-11 w-[74px] sm:w-20 shrink-0 shadow-sm select-none"
+                title="Slipstream Tokens"
+              >
+                <div className="flex items-center justify-center gap-1 text-[10px] font-extrabold text-sky-300 leading-tight">
+                  <span className="text-xs leading-none">🌀</span>
+                  <span>Slip +1</span>
+                </div>
+                <div className="flex items-center justify-between gap-1 px-0.5">
+                  <button
+                    disabled={!canAdjustTokens || sel.slip <= 0}
+                    onClick={() => onAdjustTokens('slip', -1)}
+                    className="h-5 w-5 rounded bg-stone-800 hover:bg-stone-700 active:scale-95 font-bold text-white text-xs disabled:opacity-25 transition flex items-center justify-center leading-none"
+                    aria-label="Use less slipstream"
+                  >
+                    −
+                  </button>
+                  <span className="font-mono text-xs font-black text-sky-200 tabular-nums leading-none">
+                    {sel.slip}/{activePlayer.slip}
+                  </span>
+                  <button
+                    disabled={!canAdjustTokens || sel.slip >= activePlayer.slip}
+                    onClick={() => onAdjustTokens('slip', 1)}
+                    className="h-5 w-5 rounded bg-stone-800 hover:bg-stone-700 active:scale-95 font-bold text-white text-xs disabled:opacity-25 transition flex items-center justify-center leading-none"
+                    aria-label="Use more slipstream"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             )}
           </div>
-        </div>
+        )}
 
+        {/* Text above the button */}
+        {showHand && isP2orP3 && (
+          <p className="text-[10px] sm:text-[11px] text-stone-400 font-medium text-center tracking-tight leading-none select-none">
+            One will be discarded at the end of the round
+          </p>
+        )}
+
+        {/* Button closer to foot of the screen */}
         <button
           disabled={actionDisabled}
           onClick={actionHandler}
-          className={`w-full rounded-xl px-4 text-sm font-black shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-stone-900 disabled:text-stone-500 disabled:border disabled:border-stone-800 disabled:shadow-none ${
+          className={`w-full h-10 sm:h-11 rounded-xl px-4 text-xs sm:text-sm font-black shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-stone-900 disabled:text-stone-500 disabled:border disabled:border-stone-800 disabled:shadow-none ${
             gameState.phase === 'roll'
               ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 text-stone-950 hover:brightness-110 shadow-orange-500/30'
               : isTurn && sel.tgt

@@ -147,8 +147,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       <main className="max-w-5xl mx-auto w-full px-4 py-6 md:py-8 flex-1 flex flex-col justify-center space-y-6 md:space-y-8">
         {/* Hero Banner */}
         <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight uppercase">
-            Master The Inside Line
+          <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight">
+            Dice-based racing
           </h2>
           <p className="text-xs md:text-sm text-stone-400 leading-relaxed">
             Choose from Daily Race, One-off race or Championship modes below
