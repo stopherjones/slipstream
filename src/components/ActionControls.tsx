@@ -6,7 +6,6 @@ import {
   getActivePlayerIndex,
   getLeaderIndex,
   SLIP_VAL,
-  MOM_VAL,
 } from '../game/engine';
 import { ArrowRight, Dices, ChevronRight, Lock, RotateCcw } from 'lucide-react';
 
@@ -16,7 +15,7 @@ interface ActionControlsProps {
   isRolling?: boolean;
   onRoll: () => void;
   onSelectDie: (index: number) => void;
-  onAdjustTokens: (type: 'slip' | 'mom', delta: number) => void;
+  onAdjustTokens: (type: 'slip', delta: number) => void;
   onLockIn: () => void;
   onReact: () => void;
   onStartPlayer2: () => void;
@@ -65,6 +64,10 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
   const sel = gameState.sel;
   const canAdjustTokens = !isBotActive && (isTurn || isReact || (isPicking && isLeader));
   const showHand = isRolling || isTurn || isPicking || isReact;
+
+  // Active player position rank in race order (0 = P1 leader, 1 = P2, 2 = P3, 3 = P4)
+  const activeRank = gameState.turnOrder ? gameState.turnOrder.indexOf(activeIdx) : -1;
+  const isP2orP3 = (activeRank === 1 || activeRank === 2) && (!gameState.discardedDice?.[activeIdx]?.length);
 
   let actionLabel = 'Roll Dice';
   let actionDisabled = false;
@@ -136,11 +139,13 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
 
   // Dice Pip renderer
   const renderDieFace = (val: number, isDiscarded: boolean = false) => {
-    const dotClasses = 'w-1.5 h-1.5 rounded-full bg-stone-900';
+    const dotClasses = isDiscarded
+      ? 'w-1.5 h-1.5 rounded-full bg-stone-300'
+      : 'w-1.5 h-1.5 rounded-full bg-stone-900';
     return (
       <div className="w-5 h-5 grid grid-cols-3 grid-rows-3 p-0.5 items-center justify-items-center">
         {val === 1 && (
-          <div className={`${dotClasses} col-start-2 row-start-2 w-2 h-2 bg-red-600`} />
+          <div className={`${dotClasses} col-start-2 row-start-2 w-2 h-2 ${isDiscarded ? 'bg-red-400' : 'bg-red-600'}`} />
         )}
         {val === 2 && (
           <>
@@ -210,7 +215,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
                   }
                   className={`h-11 w-11 sm:h-12 sm:w-12 rounded-xl relative flex shrink-0 items-center justify-center border transition-all ${
                     isDiscarded
-                      ? 'bg-stone-300 border-stone-400 text-stone-900 opacity-80 cursor-not-allowed select-none shadow-none ring-0'
+                      ? 'bg-stone-800/90 border-stone-700/80 text-stone-300 opacity-60 cursor-not-allowed select-none shadow-none ring-0'
                       : isPlayed
                       ? 'bg-stone-900 border-stone-800 text-stone-600 opacity-25'
                       : isSelected
@@ -222,8 +227,8 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
                   {renderDieFace(val, isDiscarded)}
                   {isDiscarded && (
                     <svg className="absolute inset-0 h-full w-full p-1.5 pointer-events-none" viewBox="0 0 44 44">
-                      <line x1="8" y1="8" x2="36" y2="36" stroke="#dc2626" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.7" />
-                      <line x1="36" y1="8" x2="8" y2="36" stroke="#dc2626" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.7" />
+                      <line x1="8" y1="8" x2="36" y2="36" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.85" />
+                      <line x1="36" y1="8" x2="8" y2="36" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" strokeOpacity="0.85" />
                     </svg>
                   )}
                 </button>
@@ -231,45 +236,30 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             })}
           </div>
 
-          <div className="flex h-8 shrink-0 items-center justify-between gap-2 px-1">
-            {(isTurn || isPicking || isReact) && !isBotActive && (
-              <>
-                <div className="flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-950/40 px-2 py-1">
-                  <span className="text-[11px] font-bold text-sky-300">Slip +1</span>
-                  <button
-                    disabled={!canAdjustTokens || sel.slip <= 0}
-                    onClick={() => onAdjustTokens('slip', -1)}
-                    className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
-                    aria-label="Use less slipstream"
-                  >−</button>
-                  <span className="min-w-7 text-center font-mono text-xs font-black text-sky-200 tabular-nums">{sel.slip}/{activePlayer.slip}</span>
-                  <button
-                    disabled={!canAdjustTokens || sel.slip >= activePlayer.slip}
-                    onClick={() => onAdjustTokens('slip', 1)}
-                    className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
-                    aria-label="Use more slipstream"
-                  >+</button>
-                </div>
+          {showHand && isP2orP3 && (
+            <p className="text-[10px] sm:text-[11px] text-stone-400 font-medium text-center tracking-tight leading-none select-none">
+              One will be discarded at the end of the round
+            </p>
+          )}
 
-                {options.mom && (
-                  <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-950/40 px-2 py-1">
-                    <span className="text-[11px] font-bold text-amber-300">Mom +2</span>
-                    <button
-                      disabled={!canAdjustTokens || sel.mom <= 0}
-                      onClick={() => onAdjustTokens('mom', -1)}
-                      className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
-                      aria-label="Use less momentum"
-                    >−</button>
-                    <span className="min-w-7 text-center font-mono text-xs font-black text-amber-200 tabular-nums">{sel.mom}/{activePlayer.mom}</span>
-                    <button
-                      disabled={!canAdjustTokens || sel.mom >= activePlayer.mom}
-                      onClick={() => onAdjustTokens('mom', 1)}
-                      className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
-                      aria-label="Use more momentum"
-                    >+</button>
-                  </div>
-                )}
-              </>
+          <div className="flex h-7 shrink-0 items-center justify-center gap-2 px-1">
+            {(isTurn || isPicking || isReact) && !isBotActive && (
+              <div className="flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-950/40 px-2.5 py-0.5">
+                <span className="text-[11px] font-bold text-sky-300">Slip +1</span>
+                <button
+                  disabled={!canAdjustTokens || sel.slip <= 0}
+                  onClick={() => onAdjustTokens('slip', -1)}
+                  className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
+                  aria-label="Use less slipstream"
+                >−</button>
+                <span className="min-w-7 text-center font-mono text-xs font-black text-sky-200 tabular-nums">{sel.slip}/{activePlayer.slip}</span>
+                <button
+                  disabled={!canAdjustTokens || sel.slip >= activePlayer.slip}
+                  onClick={() => onAdjustTokens('slip', 1)}
+                  className="h-6 w-6 rounded bg-stone-800 hover:bg-stone-700 font-bold text-white disabled:opacity-30 transition"
+                  aria-label="Use more slipstream"
+                >+</button>
+              </div>
             )}
           </div>
         </div>

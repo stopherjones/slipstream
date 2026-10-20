@@ -41,6 +41,8 @@ export interface SectionTrackGeometry {
   width: number;
   height: number;
   viewBox: string;
+  direction: 'clockwise' | 'anti-clockwise';
+  netTurnAngle: number;
   isClosed: boolean;
   isFuzzyMatched: boolean;
   fuzzySnapDistance: number;
@@ -115,6 +117,8 @@ export function computeSectionTrackGeometry(
       endAngle: 0,
       distanceToStart: 0,
       angleDiffToStart: 0,
+      direction: 'clockwise',
+      netTurnAngle: 0,
       finishLine,
     };
   }
@@ -520,6 +524,13 @@ export function computeSectionTrackGeometry(
 
   const viewBox = `${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${(width + pad * 2).toFixed(1)} ${(height + pad * 2).toFixed(1)}`;
 
+  let netTurnAngle = 0;
+  for (const s of sections) {
+    if (s === 'R' || s === 'SR') netTurnAngle += 45;
+    else if (s === 'L' || s === 'SL') netTurnAngle -= 45;
+  }
+  const direction: 'clockwise' | 'anti-clockwise' = netTurnAngle >= 0 ? 'clockwise' : 'anti-clockwise';
+
   return {
     cells,
     minX,
@@ -529,6 +540,8 @@ export function computeSectionTrackGeometry(
     width,
     height,
     viewBox,
+    direction,
+    netTurnAngle,
     isClosed,
     isFuzzyMatched,
     fuzzySnapDistance,
@@ -567,7 +580,14 @@ export function smartCloseTrack(
   }
 
   // Best-first / A* search to bridge any general gap (up to 7 steps)
-  const options: TrackSectionType[] = ['T', 'R', 'L', 'S'];
+  // Prioritize turns matching the current track direction (clockwise vs anti-clockwise)
+  let netAngle = 0;
+  for (const s of currentSections) {
+    if (s === 'R' || s === 'SR') netAngle += 45;
+    else if (s === 'L' || s === 'SL') netAngle -= 45;
+  }
+  const isClockwise = netAngle >= 0;
+  const options: TrackSectionType[] = isClockwise ? ['T', 'R', 'S', 'L'] : ['T', 'L', 'S', 'R'];
 
   interface SearchNode {
     path: TrackSectionType[];

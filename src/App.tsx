@@ -34,7 +34,6 @@ import {
   getTrackLength,
   getTurnOrder,
   shuffle,
-  MOM_VAL,
   SLIP_VAL,
 } from './game/engine';
 import {
@@ -98,7 +97,6 @@ export default function App() {
     bot: 'medium',
     botCount: 1,
     laps: 2,
-    mom: true,
     skip: true,
     pass: true,
   });
@@ -152,7 +150,9 @@ export default function App() {
       return currentCircuit.cellTypes.map((c) => c.type);
     }
     if (currentCircuit.sections && currentCircuit.sections.length > 0) {
-      return currentCircuit.sections.map((s) => (s === 'T' ? 'T' : s === 'S' ? 'S' : 'C'));
+      return currentCircuit.sections.map((s) =>
+        s === 'L' || s === 'R' ? 'C' : s === 'SL' || s === 'SR' ? 'S' : s
+      );
     }
     return segments.join('').split('') as ('T' | 'S' | 'C')[];
   }, [currentCircuit, segments]);
@@ -303,7 +303,7 @@ export default function App() {
         // Discard / Skip rule (active from round 2 onwards)
         // Discard / Skip rule (active from round 2 onwards)
         const nextDiscardedDice: number[][] = nextP.map(() => []);
-        const shouldDiscard = options.skip && prev.round > 1;
+        const shouldDiscard = options.skip;
 
         if (shouldDiscard) {
           // Leader discards highest die; trailer (last place) discards lowest die
@@ -467,9 +467,9 @@ export default function App() {
     [options, trackArray, outsideLanes]
   );
 
-  // Handle token adjustments (Slipstream and Momentum)
+  // Handle token adjustments (Slipstream)
   const handleAdjustTokens = useCallback(
-    (type: 'slip' | 'mom', delta: number) => {
+    (type: 'slip', delta: number) => {
       sound.playClick();
       setGameState((prev) => {
         const activeIdx = prev.tr;
@@ -477,13 +477,8 @@ export default function App() {
         if (!p) return prev;
 
         const nextSel: TargetSelection = { ...prev.sel };
-        if (type === 'slip') {
-          const nextVal = Math.max(0, Math.min(p.slip, nextSel.slip + delta));
-          nextSel.slip = nextVal;
-        } else {
-          const nextVal = Math.max(0, Math.min(p.mom, nextSel.mom + delta));
-          nextSel.mom = nextVal;
-        }
+        const nextVal = Math.max(0, Math.min(p.slip, nextSel.slip + delta));
+        nextSel.slip = nextVal;
 
         // Recompute reach for new token expenditure
         if (nextSel.die !== null) {
@@ -542,7 +537,6 @@ export default function App() {
       }
 
       p.slip -= pick.slip;
-      p.mom -= pick.mom;
       p.used = [...p.used, pick.die!];
       p.tot += die;
       p.cnt++;
@@ -579,7 +573,7 @@ export default function App() {
         id: `move-${Date.now()}-${Math.random()}`,
         t: `P${playerIdx + 1}${playerIdx > 0 && options.bot === 'medium' ? ' (AI)' : ''}: die ${die}${
           pick.slip ? ` +${pick.slip * SLIP_VAL} slipstream` : ''
-        }${pick.mom ? ` +${pick.mom * MOM_VAL} momentum` : ''} = ${val} → #${p.pos} (${
+        } = ${val} → #${p.pos} (${
           p.lane ? 'out' : 'in'
         })${specialMoveMsg}`,
       };

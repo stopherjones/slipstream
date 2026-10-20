@@ -14,6 +14,9 @@ import {
   saveCustomTracks,
   saveCurrentCircuitId,
   SavedTrackItem,
+  invertTrackSections,
+  getTrackDirection,
+  TRACK_PRESETS,
 } from '../game/tracks';
 import {
   computeReach,
@@ -40,6 +43,7 @@ import {
   Minus,
   Sliders,
   Zap,
+  RefreshCw,
 } from 'lucide-react';
 
 interface TrackEditorModalProps {
@@ -144,6 +148,12 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
     setForceFuzzyClose(false);
   };
 
+  const handleInvertDirection = () => {
+    sound.playSelect();
+    setSections((prev) => invertTrackSections(prev));
+    setForceFuzzyClose(false);
+  };
+
   // Convert sections to equivalent legacy segments for backwards compatibility
   const exportSegments = (): string[] => {
     const straights = sections.filter((s) => s === 'T' || s === 'S');
@@ -168,11 +178,12 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
       description: trackDescInput.trim() || `${sections.length}-piece custom circuit.`,
       difficulty: difficultyInput,
       lapsDefault: lapsInput,
+      direction: geometry.direction,
       sections: [...sections],
       segments: exportSegments(),
     };
 
-    const updatedList = [
+    const updatedList: SavedTrackItem[] = [
       ...savedTracksList.filter((t) => t.id !== id && t.name !== name),
       {
         id,
@@ -181,6 +192,7 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
         description: newTrackDef.description,
         difficulty: newTrackDef.difficulty,
         lapsDefault: newTrackDef.lapsDefault,
+        direction: geometry.direction,
         code: encodeSectionTrackCode(sections),
         sections: [...sections],
         segments: newTrackDef.segments,
@@ -215,6 +227,7 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
       description: 'Player crafted track from Track Architect.',
       difficulty: difficultyInput,
       lapsDefault: lapsInput,
+      direction: geometry.direction,
       sections: [...sections],
       segments: exportSegments(),
     };
@@ -239,6 +252,7 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
       description: tr.description || 'Custom crafted player circuit.',
       difficulty: tr.difficulty || 'Intermediate',
       lapsDefault: tr.lapsDefault || 2,
+      direction: tr.direction || (tr.sections ? getTrackDirection(tr.sections) : 'clockwise'),
       sections: tr.sections,
       segments: tr.segments || exportSegments(),
     };
@@ -677,6 +691,13 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
                       <Check className="w-4 h-4 text-emerald-400" />
                       <span>
                         Circuit Loop Complete & Seamless! ({totalPieces} pieces)
+                        <span className={`ml-2 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                          geometry.direction === 'clockwise'
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                            : 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                        }`}>
+                          {geometry.direction === 'clockwise' ? '⟳ Clockwise' : '⟲ Anti-Clockwise'}
+                        </span>
                         {geometry.isFuzzyMatched && (
                           <span className="ml-1 text-[10px] font-mono text-emerald-300">
                             (⚡ {geometry.fuzzySnapDistance}m fuzzy snap)
@@ -725,9 +746,16 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-3 font-mono text-[11px] text-stone-300">
+                <div className="flex items-center gap-2.5 font-mono text-[11px] text-stone-300">
+                  <span className={`px-2 py-0.5 rounded font-bold border ${
+                    geometry.direction === 'clockwise'
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                      : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                  }`}>
+                    {geometry.direction === 'clockwise' ? '⟳ Clockwise' : '⟲ Anti-Clockwise'}
+                  </span>
                   <span>Straights: {twinCount}</span>
-                  <span>Single-width: {singleCount}</span>
+                  <span>Bottlenecks: {singleCount}</span>
                   <span>Corners: {leftCount + rightCount}</span>
                 </div>
               </div>
@@ -873,6 +901,15 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
                     </button>
                   )}
                   <button
+                    onClick={handleInvertDirection}
+                    disabled={sections.length === 0}
+                    title="Flip track direction: inverts all corners between Clockwise (⟳) and Anti-Clockwise (⟲)"
+                    className="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-amber-300 border border-amber-500/30 hover:border-amber-400 flex items-center gap-1 transition"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Flip Direction ({geometry.direction === 'clockwise' ? '⟲ Anti' : '⟳ Clockwise'})</span>
+                  </button>
+                  <button
                     onClick={handleAutoComplete}
                     disabled={geometry.isClosed}
                     className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-stone-950 flex items-center gap-1 transition shadow"
@@ -893,36 +930,16 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
 
                 {/* Preset Starters */}
                 <div className="flex items-center gap-1 text-[11px] flex-wrap">
-                  <span className="text-stone-500 mr-1">Presets:</span>
+                  <span className="text-stone-400 font-semibold mr-1">Presets:</span>
                   <button
                     onClick={() =>
                       handleLoadPreset([
                         'T', 'T', 'R', 'R', 'T', 'T', 'R', 'R', 'T', 'T', 'R', 'R', 'T', 'T', 'R', 'R',
                       ])
                     }
-                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 transition"
+                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 hover:border-amber-500/40 transition"
                   >
-                    Oval
-                  </button>
-                  <button
-                    onClick={() =>
-                      handleLoadPreset([
-                        'T', 'T', 'S', 'R', 'R', 'T', 'T', 'R', 'R', 'T', 'S', 'T', 'R', 'R', 'T', 'T', 'R', 'R',
-                      ])
-                    }
-                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 transition"
-                  >
-                    Chicane
-                  </button>
-                  <button
-                    onClick={() =>
-                      handleLoadPreset([
-                        'T', 'R', 'T', 'R', 'T', 'R', 'T', 'R', 'T', 'R', 'T', 'R', 'T', 'R', 'T', 'R',
-                      ])
-                    }
-                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 transition"
-                  >
-                    Octagon
+                    ⟳ Oval
                   </button>
                   <button
                     onClick={() =>
@@ -930,9 +947,45 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
                         'T', 'T', 'T', 'R', 'R', 'T', 'S', 'S', 'T', 'R', 'R', 'T', 'T', 'T', 'R', 'R', 'T', 'S', 'S', 'T', 'R', 'R', 'T',
                       ])
                     }
-                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 transition"
+                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 hover:border-amber-500/40 transition"
                   >
-                    Grand Prix
+                    ⟳ Grand Prix
+                  </button>
+                  <button
+                    onClick={() => {
+                      const bh = TRACK_PRESETS.find((t) => t.id === 'brands-hatch');
+                      if (bh?.sections) handleLoadPreset(bh.sections);
+                    }}
+                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-amber-300 border border-amber-500/30 hover:border-amber-400 transition"
+                  >
+                    ⟳ Brands Hatch
+                  </button>
+                  <button
+                    onClick={() => {
+                      const mon = TRACK_PRESETS.find((t) => t.id === 'monaco');
+                      if (mon?.sections) handleLoadPreset(mon.sections);
+                    }}
+                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-amber-300 border border-amber-500/30 hover:border-amber-400 transition"
+                  >
+                    ⟳ Monaco
+                  </button>
+                  <button
+                    onClick={() => {
+                      const sp = TRACK_PRESETS.find((t) => t.id === 'speedway');
+                      if (sp?.sections) handleLoadPreset(sp.sections);
+                    }}
+                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-sky-300 border border-sky-500/30 hover:border-sky-400 transition"
+                  >
+                    ⟲ Speedway
+                  </button>
+                  <button
+                    onClick={() => {
+                      const bat = TRACK_PRESETS.find((t) => t.id === 'bathurst');
+                      if (bat?.sections) handleLoadPreset(bat.sections);
+                    }}
+                    className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-sky-300 border border-sky-500/30 hover:border-sky-400 transition"
+                  >
+                    ⟲ Bathurst
                   </button>
                 </div>
               </div>
@@ -1057,8 +1110,15 @@ export const TrackEditorModal: React.FC<TrackEditorModalProps> = ({
                             <span>{tr.name}</span>
                             <span className="text-[10px] text-stone-400">{tr.country}</span>
                           </div>
-                          <div className="text-[11px] text-stone-400 font-mono">
-                            {tr.sections?.length || tr.segments?.join('').length || 0} spaces · {tr.difficulty}
+                          <div className="text-[11px] text-stone-400 font-mono flex items-center gap-1.5 mt-0.5">
+                            <span>{tr.sections?.length || tr.segments?.join('').length || 0} spaces · {tr.difficulty}</span>
+                            <span className={`px-1.5 py-0.2 rounded text-[9px] font-mono font-bold border ${
+                              (tr.direction || (tr.sections ? getTrackDirection(tr.sections) : 'clockwise')) === 'clockwise'
+                                ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                            }`}>
+                              {(tr.direction || (tr.sections ? getTrackDirection(tr.sections) : 'clockwise')) === 'clockwise' ? '⟳ Clockwise' : '⟲ Anti-Clockwise'}
+                            </span>
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5">

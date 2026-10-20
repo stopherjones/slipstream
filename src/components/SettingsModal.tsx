@@ -38,12 +38,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onRestartRace({ laps: next });
   };
 
-  const toggleOption = (key: keyof Pick<GameOptions, 'mom' | 'skip' | 'pass'>) => {
+  const toggleOption = (key: keyof Pick<GameOptions, 'skip' | 'pass'>) => {
     const nextValue = !options[key];
     onChangeOptions((prev) => ({ ...prev, [key]: nextValue }));
-    if (key === 'skip' || key === 'pass') {
-      onRestartRace({ [key]: nextValue });
-    }
+    onRestartRace({ [key]: nextValue });
   };
 
   return (
@@ -169,25 +167,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Rule Toggles */}
           <div className="space-y-3 pt-2 border-t border-stone-800/80">
-            {/* Momentum */}
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="font-semibold text-white block">⚡ Momentum Tokens</span>
-                <span className="text-[11px] text-stone-400">Leader at end of round earns +2 pip token</span>
-              </div>
-              <button
-                onClick={() => toggleOption('mom')}
-                className={`w-12 h-6 rounded-full transition-colors relative ${
-                  options.mom ? 'bg-amber-500' : 'bg-stone-800'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
-                    options.mom ? 'right-0.5' : 'left-0.5'
-                  }`}
-                />
-              </button>
-            </div>
 
             {/* Discard / Skip Rule */}
             <div className="flex items-center justify-between">

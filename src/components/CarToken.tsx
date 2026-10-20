@@ -12,7 +12,7 @@ interface CarTokenProps {
   isLeader?: boolean;
 }
 
-const CAR_IMAGES = [muscleCar, sportsCar, tourerCar, microCar];
+export const CAR_IMAGES = [muscleCar, sportsCar, tourerCar, microCar];
 
 export const CarToken: React.FC<CarTokenProps> = ({
   cx,

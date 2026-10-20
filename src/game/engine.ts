@@ -8,7 +8,6 @@ import {
 } from '../types/game';
 
 export const SLIP_VAL = 1;
-export const MOM_VAL = 2;
 export const CARDS = [1, 2, 3, 4, 5, 6];
 
 export const getDiceCount = () => 5;
@@ -22,9 +21,7 @@ export const baseValue = (
   options: GameOptions
 ): number => die;
 
-export const getRoundSteps = (options: GameOptions, round: number = 2) => {
-  // In round 1, all 5 dice are active (no discard)
-  if (round <= 1) return 5;
+export const getRoundSteps = (options: GameOptions, _round: number = 2) => {
   return 5 - (options.skip ? 1 : 0);
 };
 
@@ -43,7 +40,6 @@ export const createInitialPlayer = (pos: number = 0, lane: number = 0): PlayerSt
   dice: [],
   used: [],
   slip: 0,
-  mom: 0,
   tot: 0,
   cnt: 0,
 });
@@ -51,7 +47,6 @@ export const createInitialPlayer = (pos: number = 0, lane: number = 0): PlayerSt
 export const createEmptySelection = (): TargetSelection => ({
   die: null,
   slip: 0,
-  mom: 0,
   tgt: null,
 });
 
@@ -171,7 +166,7 @@ export function calculateEffectiveValue(
   options: GameOptions
 ): number {
   const spd = calculateSpeed(playerIdx, die, gameState, options);
-  return spd + sel.slip * SLIP_VAL + sel.mom * MOM_VAL;
+  return spd + sel.slip * SLIP_VAL;
 }
 
 /**
@@ -345,14 +340,13 @@ export function computeBotMove(
   options: GameOptions,
   outsideLanes?: (0 | 1)[],
   sections?: TrackSectionType[]
-): { die: number; slip: number; mom: number; tgt: { pos: number; lane: number } } {
+): { die: number; slip: number; tgt: { pos: number; lane: number } } {
   const p = gameState.P[botIdx];
   const endPos = options.laps * track.length;
 
   type Candidate = {
     die: number;
     slip: number;
-    mom: number;
     tgt: { pos: number; lane: number };
     score: number;
   };
@@ -364,44 +358,40 @@ export function computeBotMove(
     if (gameState.discardedDice?.[botIdx]?.includes(dieIdx)) continue;
     const die = p.dice[dieIdx];
     const maxSlip = Math.min(p.slip, 1);
-    const maxMom = Math.min(p.mom, 1);
 
     for (let sl = 0; sl <= maxSlip; sl++) {
-      for (let mo = 0; mo <= maxMom; mo++) {
-        const val = calculateEffectiveValue(
-          botIdx,
-          { die: dieIdx, slip: sl, mom: mo, tgt: null },
-          die,
-          gameState,
-          options
-        );
-        const reach = computeReach(botIdx, val, gameState, track, options, outsideLanes);
+      const val = calculateEffectiveValue(
+        botIdx,
+        { die: dieIdx, slip: sl, tgt: null },
+        die,
+        gameState,
+        options
+      );
+      const reach = computeReach(botIdx, val, gameState, track, options, outsideLanes);
 
-        for (const k of Object.keys(reach)) {
-          const [tgPos, tgLane] = k.split(':').map(Number);
-          const passTarget = getPassTarget(botIdx, tgPos, tgLane, gameState, track, options, sections);
-          const finalPos = passTarget ? passTarget.pos : tgPos;
-          const finalLane = passTarget ? passTarget.lane : tgLane;
+      for (const k of Object.keys(reach)) {
+        const [tgPos, tgLane] = k.split(':').map(Number);
+        const passTarget = getPassTarget(botIdx, tgPos, tgLane, gameState, track, options, sections);
+        const finalPos = passTarget ? passTarget.pos : tgPos;
+        const finalLane = passTarget ? passTarget.lane : tgLane;
 
-          let score = finalPos * 10 - (sl * 1.5 + mo * 2.5);
-          if (finalPos >= endPos) {
-            score += 10000;
-          }
+        let score = finalPos * 10 - sl * 1.5;
+        if (finalPos >= endPos) {
+          score += 10000;
+        }
 
-          const inside = getInsideLane(finalPos, sections, track.length);
-          if (finalLane === inside) {
-            score += 0.5;
-          }
+        const inside = getInsideLane(finalPos, sections, track.length);
+        if (finalLane === inside) {
+          score += 0.5;
+        }
 
-          if (!best || score > best.score) {
-            best = {
-              die: dieIdx,
-              slip: sl,
-              mom: mo,
-              tgt: { pos: tgPos, lane: tgLane },
-              score,
-            };
-          }
+        if (!best || score > best.score) {
+          best = {
+            die: dieIdx,
+            slip: sl,
+            tgt: { pos: tgPos, lane: tgLane },
+            score,
+          };
         }
       }
     }
@@ -415,10 +405,10 @@ export function computeBotMove(
     const cands = computeReach(botIdx, p.dice[d] ?? 1, gameState, track, options, outsideLanes);
     const firstKey = Object.keys(cands)[0] ?? `${p.pos}:${p.lane}`;
     const [tgPos, tgLane] = firstKey.split(':').map(Number);
-    return { die: d, slip: 0, mom: 0, tgt: { pos: tgPos, lane: tgLane } };
+    return { die: d, slip: 0, tgt: { pos: tgPos, lane: tgLane } };
   }
 
-  return { die: best.die, slip: best.slip, mom: best.mom, tgt: best.tgt };
+  return { die: best.die, slip: best.slip, tgt: best.tgt };
 }
 
 export function computeStepFinishedState(
@@ -448,17 +438,6 @@ export function computeStepFinishedState(
           t: `P${trailerIdx + 1} is ${gap} space${gap > 1 ? 's' : ''} behind P${aheadIdx + 1} → +${award} slipstream`,
         });
       }
-    }
-
-    // End of round momentum token rule: race leader gets momentum
-    const totalSteps = getRoundSteps(options, state.round);
-    const isRoundEnd = state.step + 1 >= totalSteps;
-    if (options.mom && isRoundEnd) {
-      updatedP[leaderIdx].mom = Math.min(4, updatedP[leaderIdx].mom + 1);
-      outLogs.push({
-        id: `token-mom-${Date.now()}`,
-        t: `End of Round ${state.round}: P${leaderIdx + 1} leads → +1 momentum`,
-      });
     }
   }
 

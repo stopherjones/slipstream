@@ -9,9 +9,10 @@ export const TRACK_PRESETS: TrackDefinition[] = [
     id: 'bathurst',
     name: 'Bathurst',
     country: 'Australia 🇦🇺',
-    description: 'Iconic Australian race track climbing Mount Panorama.',
+    description: 'Iconic Australian race track running anti-clockwise up Mount Panorama with steep drops and sweeping bends.',
     difficulty: 'Intermediate',
     lapsDefault: 2,
+    direction: 'anti-clockwise',
     sections: ["T", "T", "L", "L", "T", "T", "T", "T", "T", "R", "R", "R", "T", "T", "L", "L", "L", "L", "S", "R", "T", "R", "L", "T", "T", "T", "T", "L", "T", "L", "T", "T", "R", "L", "L", "R", "S", "S", "R", "T", "T", "L", "L", "T", "T", "S", "S", "L", "L", "T", "R", "T", "T", "T", "T", "T", "T", "T", "T", "R", "T", "L", "T", "L", "T", "L", "T", "T", "T", "T", "T", "T"],
     segments: [
       'TTTTT',
@@ -29,10 +30,11 @@ export const TRACK_PRESETS: TrackDefinition[] = [
     id: 'brands-hatch',
     name: 'Brands Hatch',
     country: 'United Kingdom 🇬🇧',
-    description: 'Classic compact circuit with tight corners and fast straights.',
+    description: 'Classic British circuit running clockwise with dramatic elevation changes, Paddock Hill bend, and fast straights.',
     difficulty: 'Intermediate',
     lapsDefault: 2,
-    sections: ["T", "T", "T", "L", "L", "T", "T", "T", "T", "R", "R", "S", "S", "L", "T", "L", "T", "T", "T", "T", "L", "L", "T", "T", "T", "T", "S", "L", "L", "T", "T", "T", "T", "T", "T", "T", "T", "R", "R", "S", "S", "S", "R", "R", "R", "S", "S", "S", "L", "L", "L", "L", "T", "T", "T", "T", "T", "T", "T", "L", "T", "L", "T", "L", "T", "T", "T", "T"],
+    direction: 'clockwise',
+    sections: ["T", "T", "T", "R", "R", "T", "T", "T", "T", "L", "L", "S", "S", "R", "T", "R", "T", "T", "T", "T", "R", "R", "T", "T", "T", "T", "S", "R", "R", "T", "T", "T", "T", "T", "T", "T", "T", "L", "L", "S", "S", "S", "L", "L", "L", "S", "S", "S", "R", "R", "R", "R", "T", "T", "T", "T", "T", "T", "T", "R", "T", "R", "T", "R", "T", "T", "T", "T"],
     segments: [
       'TTTTT',
       'CC',
@@ -49,10 +51,11 @@ export const TRACK_PRESETS: TrackDefinition[] = [
     id: 'monaco',
     name: 'Monaco',
     country: 'Monaco 🇲🇨',
-    description: 'Tight and twisty street course and centre piece of the Grand Prix calendar.',
+    description: 'Legendary Monte Carlo street circuit running clockwise through Sainte Dévote, Casino Square, and the tunnel.',
     difficulty: 'Intermediate',
     lapsDefault: 2,
-    sections: ["T","T","T","T","T","L","R","T","R","L","L","L","T","T","T","L","L","L","T","T","T","T","SR","SR","SR","SL","SL","S","SL","SL","SR","SR","T","T","T","R","R","R","T","T","T","T","T","T","T","T","SR","SR","SL","SL","S","SL","SL","SR","SR","T","T","L","T","T","T","T","L","T","T","L","T","L","L","L","T","T","R","SR","SR","SR","S","S","SL","SL","L","T","T","T","T","T","T","T","R","T","T","T","T","T","T","T","T","L","SR","SR","SL","SL","SL","SL","T","T","T","T","T","T","T","T"],
+    direction: 'clockwise',
+    sections: ["T","T","T","T","T","R","L","T","L","R","R","R","T","T","T","R","R","R","T","T","T","T","SL","SL","SL","SR","SR","S","SR","SR","SL","SL","T","T","T","L","L","L","T","T","T","T","T","T","T","T","SL","SL","SR","SR","S","SR","SR","SL","SL","T","T","R","T","T","T","T","R","T","T","R","T","R","R","R","T","T","L","SL","SL","SL","S","S","SR","SR","R","T","T","T","T","T","T","T","L","T","T","T","T","T","T","T","T","R","SL","SL","SR","SR","SR","SR","T","T","T","T","T","T","T","T"],
     segments: [
       'TTTTT',
       'CC',
@@ -69,9 +72,10 @@ export const TRACK_PRESETS: TrackDefinition[] = [
     id: 'speedway',
     name: 'Indianapolis Speedway',
     country: 'USA 🇺🇸',
-    description: 'Fast oval circuit with wide corners and long, fast straights.',
+    description: 'Fast 4-corner oval circuit running anti-clockwise with high-speed straights and the famous Yard of Bricks.',
     difficulty: 'Intermediate',
     lapsDefault: 2,
+    direction: 'anti-clockwise',
     sections: ["T", "T", "T", "T", "T", "T", "T", "T", "L", "T", "L", "T", "T", "T", "T", "L", "T", "L", "T", "T", "T", "T", "T", "T", "T", "T", "T", "T", "T", "T", "T", "T", "T", "L", "T", "L", "T", "T", "T", "T", "L", "T", "L", "T", "T", "T", "T", "T"],
     segments: [
       'TTTTT',
@@ -110,6 +114,26 @@ export function parseSectionTrackCode(code: string): TrackSectionType[] | null {
   return parts as TrackSectionType[];
 }
 
+export function getTrackDirection(sections?: TrackSectionType[]): 'clockwise' | 'anti-clockwise' {
+  if (!sections || sections.length === 0) return 'clockwise';
+  let netAngle = 0;
+  for (const s of sections) {
+    if (s === 'R' || s === 'SR') netAngle += 45;
+    else if (s === 'L' || s === 'SL') netAngle -= 45;
+  }
+  return netAngle >= 0 ? 'clockwise' : 'anti-clockwise';
+}
+
+export function invertTrackSections(sections: TrackSectionType[]): TrackSectionType[] {
+  return sections.map((s) => {
+    if (s === 'L') return 'R';
+    if (s === 'R') return 'L';
+    if (s === 'SL') return 'SR';
+    if (s === 'SR') return 'SL';
+    return s;
+  });
+}
+
 export function generateSectionTrackCodeSnippet(
   id: string,
   name: string,
@@ -120,6 +144,7 @@ export function generateSectionTrackCodeSnippet(
   sections: TrackSectionType[]
 ): string {
   const formattedSections = JSON.stringify(sections);
+  const direction = getTrackDirection(sections);
   return `{
   id: '${id.toLowerCase().replace(/[^a-z0-9_-]/g, '_')}',
   name: '${name.replace(/'/g, "\\'")}',
@@ -127,6 +152,7 @@ export function generateSectionTrackCodeSnippet(
   description: '${description.replace(/'/g, "\\'")}',
   difficulty: '${difficulty}',
   lapsDefault: ${lapsDefault},
+  direction: '${direction}',
   sections: ${formattedSections},
   segments: [
     '${sections.filter((s) => s === 'T' || s === 'S').slice(0, 5).join('') || 'TTTT'}',
@@ -215,6 +241,7 @@ export interface SavedTrackItem {
   description?: string;
   difficulty?: 'Beginner' | 'Intermediate' | 'Pro';
   lapsDefault?: number;
+  direction?: 'clockwise' | 'anti-clockwise';
   code?: string;
   segments?: string[];
   sections?: TrackSectionType[];
@@ -279,6 +306,7 @@ export function getCircuitById(id: string): TrackDefinition {
       description: custom.description || 'Custom crafted player circuit.',
       difficulty: custom.difficulty || 'Intermediate',
       lapsDefault: custom.lapsDefault || 2,
+      direction: custom.direction || getTrackDirection(parsedSections),
       segments: segs,
       sections: parsedSections,
     };
@@ -301,6 +329,7 @@ export function getAllAvailableTracks(): TrackDefinition[] {
       description: c.description || 'Custom crafted player circuit.',
       difficulty: c.difficulty || 'Intermediate',
       lapsDefault: c.lapsDefault || 2,
+      direction: c.direction || getTrackDirection(parsedSections),
       segments: segs,
       sections: parsedSections,
     };

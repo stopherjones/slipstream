@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ChampionshipState, GameOptions, GameState, TrackDefinition } from '../types/game';
-import { getRoundSteps } from '../game/engine';
+import { getRoundSteps, getTurnOrder } from '../game/engine';
+import { CAR_IMAGES } from './CarToken';
 import {
   Volume2,
   VolumeX,
@@ -51,21 +52,11 @@ export const HUD: React.FC<HUDProps> = ({
   const theme = getTrackTheme(circuit.id);
   const totalSteps = getRoundSteps(options, gameState.round);
   const players = gameState.P;
-  const leaderIdx = gameState.lead ?? 0;
 
-  const playerBadgeColors = [
-    'bg-blue-600 ring-2 ring-blue-300 text-white shadow-md shadow-blue-500/30',
-    'bg-rose-600 ring-2 ring-rose-300 text-white shadow-md shadow-rose-500/30',
-    'bg-emerald-600 ring-2 ring-emerald-300 text-white shadow-md shadow-emerald-500/30',
-    'bg-violet-600 ring-2 ring-violet-300 text-white shadow-md shadow-violet-500/30',
-  ];
-
-  const driverCardStyles = [
-    'bg-blue-950/60 border-blue-500/60 text-blue-100 shadow-sm shadow-blue-900/30',
-    'bg-rose-950/60 border-rose-500/60 text-rose-100 shadow-sm shadow-rose-900/30',
-    'bg-emerald-950/60 border-emerald-500/60 text-emerald-100 shadow-sm shadow-emerald-900/30',
-    'bg-violet-950/60 border-violet-500/60 text-violet-100 shadow-sm shadow-violet-900/30',
-  ];
+  // Real-time race order (1st to 4th place)
+  const orderedPlayerIndices = useMemo(() => {
+    return getTurnOrder(players, circuit.sections, trackLength);
+  }, [players, circuit.sections, trackLength]);
 
   return (
     <header
@@ -184,78 +175,53 @@ export const HUD: React.FC<HUDProps> = ({
         </div>
       </div>
 
-      {/* Driver telemetry cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 px-2 pb-1.5 max-w-5xl mx-auto w-full">
-        {players.map((player, idx) => {
-          const lap = Math.min(options.laps, Math.floor(player.pos / trackLength) + 1);
-          const space = ((player.pos % trackLength) + trackLength) % trackLength;
-          const isLeader = leaderIdx === idx;
-          const isChampionship = Boolean(championship?.active);
-          const label = isChampionship
-            ? championship?.standings[idx]?.name || `Driver ${idx + 1}`
-            : idx === 0
-            ? 'P1'
-            : options.bot === 'off' && idx === 1
-            ? 'P2'
-            : idx === 1
-            ? 'BOT'
-            : `BOT ${idx}`;
+      {/* Race Order Pill */}
+      <div className="flex items-center justify-center px-2 pb-2 max-w-5xl mx-auto w-full">
+        <div className="inline-flex items-center divide-x divide-stone-800 bg-stone-900/90 border border-stone-800/90 rounded-full px-2 py-1 shadow-lg backdrop-blur-md">
+          {orderedPlayerIndices.map((playerIdx, rank) => {
+            const player = players[playerIdx];
+            const lap = Math.min(options.laps, Math.floor(player.pos / trackLength) + 1);
+            const posNum = rank + 1;
+            const isTurn =
+              gameState.tr === playerIdx &&
+              (gameState.phase === 'turn' || gameState.phase === 'react' || gameState.phase === 'roll');
 
-          const isActiveTurn = gameState.tr === idx && (gameState.phase === 'turn' || gameState.phase === 'react' || gameState.phase === 'roll');
-          const baseCardStyle = driverCardStyles[idx] || driverCardStyles[0];
-          const activeStyle = isActiveTurn
-            ? 'ring-2 ring-white/90 shadow-lg shadow-white/10 scale-[1.02] bg-opacity-90'
-            : isLeader
-            ? 'ring-1 ring-amber-400/90 shadow-md shadow-amber-500/15'
-            : 'opacity-85 hover:opacity-100';
-
-          return (
-            <div
-              key={`driver-${idx}`}
-              className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-xs transition-all ${baseCardStyle} ${activeStyle}`}
-            >
-              <div className="flex items-center gap-2 truncate">
-                <span className={`w-5 h-5 rounded-full ${playerBadgeColors[idx]} font-black text-[10px] flex items-center justify-center shrink-0`}>
-                  {idx + 1}
+            return (
+              <div
+                key={`race-order-${playerIdx}`}
+                className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-0.5 rounded-full transition-all ${
+                  isTurn
+                    ? 'bg-amber-500/20 ring-1 ring-amber-400 shadow-sm shadow-amber-500/20'
+                    : ''
+                }`}
+                title={`Position ${posNum}: Car ${playerIdx + 1} · Lap ${lap}/${options.laps}`}
+              >
+                {/* Position 1 to 4 */}
+                <span
+                  className={`font-mono text-xs font-black tabular-nums ${
+                    rank === 0 ? 'text-amber-400' : 'text-stone-300'
+                  }`}
+                >
+                  {posNum}
                 </span>
-                <div className="truncate">
-                  <div className="flex items-center gap-1 font-bold leading-tight text-white text-[11px] truncate">
-                    <span>{label}</span>
-                    {isActiveTurn && (
-                      <span className="text-[9px] text-white font-mono font-black bg-white/25 px-1 rounded animate-pulse">
-                        TURN
-                      </span>
-                    )}
-                    {isLeader && !isActiveTurn && (
-                      <span className="text-[9px] text-amber-300 font-mono font-black bg-amber-500/20 px-1 rounded border border-amber-500/40">
-                        1ST
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[10px] text-stone-200 font-mono tabular-nums leading-none mt-0.5">
-                    L{lap}/{options.laps} · #{space}
-                  </div>
+
+                {/* Car SVG */}
+                <div className="w-6 h-4 flex items-center justify-center shrink-0">
+                  <img
+                    src={CAR_IMAGES[playerIdx % CAR_IMAGES.length]}
+                    alt={`Car ${playerIdx + 1}`}
+                    className="h-5 w-3 rotate-90 object-contain drop-shadow"
+                  />
                 </div>
-              </div>
 
-              <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums shrink-0">
-                <span title="Slipstream tokens" className="flex items-center gap-0.5 text-sky-200 font-bold bg-sky-950/80 px-1.5 py-0.5 rounded border border-sky-400/50 shadow-sm">
-                  🌀{player.slip}
+                {/* Lap x/y */}
+                <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-stone-300 tabular-nums">
+                  L{lap}/{options.laps}
                 </span>
-                {options.mom && (
-                  <span title="Momentum tokens" className="flex items-center gap-0.5 text-amber-200 font-bold bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-400/50 shadow-sm">
-                    ⚡{player.mom}
-                  </span>
-                )}
-                {isChampionship && (
-                  <span title="Championship Points" className="flex items-center gap-0.5 text-amber-200 font-black bg-amber-500/30 px-1.5 py-0.5 rounded border border-amber-400/60 shadow-sm">
-                    {championship?.standings[idx]?.points ?? 0}pts
-                  </span>
-                )}
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </header>
   );

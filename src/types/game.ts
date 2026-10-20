@@ -4,7 +4,6 @@ export interface GameOptions {
   bot: BotDifficulty;
   botCount: 1 | 2 | 3;
   laps: number;
-  mom: boolean;   // Momentum token rule
   skip: boolean;  // Skip rule (leader skips highest, trailer skips lowest)
   pass: boolean;  // Slipstream pass rule (advance ahead if landing behind single opponent with open space)
 }
@@ -15,7 +14,6 @@ export interface PlayerState {
   dice: number[];
   used: number[];
   slip: number;
-  mom: number;
   tot: number;
   cnt: number;
 }
@@ -23,7 +21,6 @@ export interface PlayerState {
 export interface TargetSelection {
   die: number | null;
   slip: number;
-  mom: number;
   tgt: { pos: number; lane: number } | null;
 }
 
@@ -60,6 +57,7 @@ export interface TrackDefinition {
   description: string;
   difficulty: 'Beginner' | 'Intermediate' | 'Pro';
   lapsDefault: number;
+  direction?: 'clockwise' | 'anti-clockwise';
   segments: string[];
   sections?: TrackSectionType[];
   cellTypes?: TrackCellMeta[];

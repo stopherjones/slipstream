@@ -166,29 +166,34 @@ export const TrackSelectorModal: React.FC<TrackSelectorModalProps> = ({
                     </p>
                   </div>
 
-                  <span
-                    className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                      circuit.difficulty === 'Beginner'
-                        ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-600/60'
-                        : circuit.difficulty === 'Intermediate'
-                        ? 'bg-blue-950/70 text-blue-300 border border-blue-600/60'
-                        : 'bg-rose-950/70 text-rose-300 border border-rose-600/60'
-                    }`}
-                  >
-                    {circuit.difficulty}
-                  </span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                        circuit.difficulty === 'Beginner'
+                          ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-600/60'
+                          : circuit.difficulty === 'Intermediate'
+                          ? 'bg-blue-950/70 text-blue-300 border border-blue-600/60'
+                          : 'bg-rose-950/70 text-rose-300 border border-rose-600/60'
+                      }`}
+                    >
+                      {circuit.difficulty}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold flex items-center gap-0.5 ${
+                        (circuit.direction || secGeo?.direction) === 'clockwise'
+                          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                          : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                      }`}
+                    >
+                      {(circuit.direction || secGeo?.direction) === 'clockwise' ? '⟳ Clockwise' : '⟲ Anti-Clockwise'}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Middle: Mini Track Geometry Preview & Telemetry */}
                 <div className="flex items-center gap-3 pt-1">
-                  {/* Thumbnail Preview with Local Scenic Backdrop + SVG Track */}
-                  <div className="w-28 h-20 rounded-xl border border-stone-700/80 relative flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-inner group-hover:border-stone-500 transition">
-                    <img
-                      src={circuitTheme.image}
-                      alt=""
-                      className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-75 transition duration-300"
-                    />
-                    <div className="absolute inset-0 bg-stone-950/40 backdrop-blur-[1px]" />
+                  {/* Thumbnail Preview with SVG Track */}
+                  <div className="w-28 h-20 rounded-xl border border-stone-800 bg-stone-950 relative flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-inner group-hover:border-stone-600 transition">
                     <div className="relative z-10 w-full h-full flex items-center justify-center">
                       {secGeo ? (
                         <svg viewBox={secGeo.viewBox} className="w-full h-full drop-shadow-md">

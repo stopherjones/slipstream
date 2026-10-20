@@ -583,32 +583,9 @@ export const TrackCanvas: React.FC<TrackCanvasProps> = ({
         onTouchEnd={handleTouchEnd}
         className="w-full h-full relative flex items-center justify-center p-1 sm:p-2 select-none overflow-hidden touch-none cursor-grab active:cursor-grabbing"
       >
-        {/* Local Flavour Ambient Backdrop Image */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-          <img
-            src={theme.image}
-            alt={theme.name}
-            className="w-full h-full object-cover opacity-80 sm:opacity-85 brightness-95 saturate-110 contrast-105 transition-all duration-700"
-          />
-          {/* Subtle perimeter vignette to protect HUD and ActionControls legibility */}
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-transparent to-stone-950/70 pointer-events-none" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(10,12,18,0.55)_100%)] pointer-events-none" />
-        </div>
-
-        {/* Local Flavour Atmosphere Pill */}
-        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-30 flex items-center gap-2 bg-stone-950/85 backdrop-blur-md border border-stone-700/80 rounded-xl px-2.5 py-1.5 shadow-xl select-none max-w-[260px] sm:max-w-none">
-          <span className="text-base select-none">{track.country.split(' ')[1] || '🏁'}</span>
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold text-white text-xs truncate">{theme.landmark}</span>
-              <span className={`text-[10px] font-semibold px-1.5 py-0.2 rounded ${theme.badgeBg} ${theme.badgeBorder} ${theme.badgeText} border hidden xs:inline`}>
-                {track.name}
-              </span>
-            </div>
-            <span className="text-[10px] text-stone-300 font-mono tracking-tight truncate mt-0.5">
-              {theme.weatherFlavour}
-            </span>
-          </div>
+        {/* Clean Dark Motorsport Track Canvas Backdrop */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden select-none bg-stone-950">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(28,25,23,0.5)_0%,rgba(12,10,9,0.95)_70%,#0c0a09_100%)] pointer-events-none" />
         </div>
 
         {renderZoomToolbar()}
@@ -1020,32 +997,9 @@ export const TrackCanvas: React.FC<TrackCanvasProps> = ({
       onTouchEnd={handleTouchEnd}
       className="w-full h-full relative flex items-center justify-center p-1 sm:p-2 select-none overflow-hidden touch-none cursor-grab active:cursor-grabbing"
     >
-      {/* Local Flavour Ambient Backdrop Image */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-        <img
-          src={theme.image}
-          alt={theme.name}
-          className="w-full h-full object-cover opacity-80 sm:opacity-85 brightness-95 saturate-110 contrast-105 transition-all duration-700"
-        />
-        {/* Subtle perimeter vignette to protect HUD and ActionControls legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-transparent to-stone-950/70 pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(10,12,18,0.55)_100%)] pointer-events-none" />
-      </div>
-
-      {/* Local Flavour Atmosphere Pill */}
-      <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-30 flex items-center gap-2 bg-stone-950/85 backdrop-blur-md border border-stone-700/80 rounded-xl px-2.5 py-1.5 shadow-xl select-none max-w-[260px] sm:max-w-none">
-        <span className="text-base select-none">{track.country.split(' ')[1] || '🏁'}</span>
-        <div className="flex flex-col min-w-0">
-          <div className="flex items-center gap-1.5 leading-none">
-            <span className="font-bold text-white text-xs truncate">{theme.landmark}</span>
-            <span className={`text-[10px] font-semibold px-1.5 py-0.2 rounded ${theme.badgeBg} ${theme.badgeBorder} ${theme.badgeText} border hidden xs:inline`}>
-              {track.name}
-            </span>
-          </div>
-          <span className="text-[10px] text-stone-300 font-mono tracking-tight truncate mt-0.5">
-            {theme.weatherFlavour}
-          </span>
-        </div>
+      {/* Clean Dark Motorsport Track Canvas Backdrop */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden select-none bg-stone-950">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(28,25,23,0.5)_0%,rgba(12,10,9,0.95)_70%,#0c0a09_100%)] pointer-events-none" />
       </div>
 
       {renderZoomToolbar()}

@@ -43,7 +43,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
             </h3>
             <p>
               Slipstream is a tactical board racer.
-              Cars race anti-clockwise around high-speed straights, chicanes, and bottlenecks, starting from behind the checkered finish line.
+              Cars race forward around the circuit (clockwise or anti-clockwise depending on the track) through high-speed straights, chicanes, and bottlenecks, starting from behind the checkered finish line.
             </p>
           </section>
 
@@ -73,12 +73,9 @@ export const RulesModal: React.FC<RulesModalProps> = ({
             <p>
               Each round, all drivers roll 5 standard dice (5d6).
             </p>
-            <p>
-              <strong>Round 1 Opening</strong>: All 5 dice are active on the opening turn of the race (no dice discarded).
-            </p>
             {options.skip && (
               <p>
-                <strong>Round 2 Onwards</strong>: The race leader discards their highest die, while the trailing driver in last place discards their lowest die! In 3-player and 4-player races, middle drivers (P2 & P3) do not discard and keep all 5 dice (with 1 die left over at the end of the 4-step round). Discarded dice are not available to select or use.
+                <strong>Leader & Trailer Discard</strong>: The race leader discards their highest die, while the trailing driver in last place discards their lowest die! In 3-player and 4-player races, middle drivers (P2 & P3) keep all 5 dice, and one will be discarded at the end of the round. Discarded dice are not available to select or use.
               </p>
             )}
           </section>
@@ -105,23 +102,14 @@ export const RulesModal: React.FC<RulesModalProps> = ({
 
           {/* Tokens */}
           <section className="space-y-2">
-            <h3 className="font-bold text-white text-sm">⚡ Tactical Tokens</h3>
+            <h3 className="font-bold text-white text-sm">🌀 Slipstream Tokens</h3>
             <div className="grid grid-cols-1 gap-2">
               <div className="bg-stone-950/60 p-2.5 rounded-lg border border-stone-800">
                 <span className="font-bold text-sky-400">🌀 Slipstream (+1 pip):</span>
                 <p className="text-stone-300 mt-0.5">
-                  Earned when finishing closely behind the car ahead. Spend tokens to accelerate your move by +1 pip each.
+                  Earned when finishing closely behind the car ahead (1–2 spaces). Spend tokens to accelerate your move by +1 pip each.
                 </p>
               </div>
-
-              {options.mom && (
-                <div className="bg-stone-950/60 p-2.5 rounded-lg border border-stone-800">
-                  <span className="font-bold text-amber-400">⚡ Momentum (+2 pips):</span>
-                  <p className="text-stone-300 mt-0.5">
-                    Awarded to the race leader at the end of each round. Worth +2 pips of extra acceleration!
-                  </p>
-                </div>
-              )}
             </div>
           </section>
         </div>

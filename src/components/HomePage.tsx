@@ -14,8 +14,6 @@ import {
   Users,
   Flag,
   ChevronRight,
-  Sparkles,
-  Zap,
 } from 'lucide-react';
 import { computeSectionTrackGeometry } from '../game/sectionGeometry';
 import { computeTrackGeometry } from '../game/geometry';
@@ -149,15 +147,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       <main className="max-w-5xl mx-auto w-full px-4 py-6 md:py-8 flex-1 flex flex-col justify-center space-y-6 md:space-y-8">
         {/* Hero Banner */}
         <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold tracking-wide">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Pure 5d6 Dice Tactical Motorsport</span>
-          </div>
           <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight uppercase">
             Master The Inside Line
           </h2>
           <p className="text-xs md:text-sm text-stone-400 leading-relaxed">
-            Position your car, take corners on the inside track, manage slipstream and momentum, and outpace opponents to the checkered flag.
+            Choose from Daily Race, One-off race or Championship modes below
           </p>
 
           {/* Active Championship Resume Banner */}
@@ -205,17 +199,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
 
-              {/* Track Preview Map with Local Flavour Backdrop */}
+              {/* Track Preview Map */}
               {(() => {
                 const dailyTheme = getTrackTheme(dailyTrack.id);
                 return (
-                  <div className="h-28 w-full rounded-xl border border-stone-700/80 p-2 flex items-center justify-center relative overflow-hidden shadow-inner group-hover:border-amber-500/50 transition">
-                    <img
-                      src={dailyTheme.image}
-                      alt={dailyTheme.name}
-                      className="absolute inset-0 w-full h-full object-cover opacity-60 brightness-95 group-hover:opacity-75 transition duration-500"
-                    />
-                    <div className="absolute inset-0 bg-stone-950/40 backdrop-blur-[1px]" />
+                  <div className="h-28 w-full rounded-xl border border-stone-800 bg-stone-950 p-2 flex items-center justify-center relative overflow-hidden shadow-inner group-hover:border-amber-500/50 transition">
                     {miniSvgPath ? (
                       <svg viewBox={viewBox} className="h-full w-full max-h-24 relative z-10 drop-shadow-md">
                         <path
@@ -245,8 +233,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                     ) : (
                       <div className="text-[11px] text-stone-300 font-mono relative z-10">Circuit Preview</div>
                     )}
-                    <div className="absolute bottom-1.5 left-2 px-1.5 py-0.5 rounded bg-stone-950/90 border border-stone-700 text-[9px] font-mono font-semibold text-amber-300 relative z-10">
-                      📍 {dailyTheme.landmark}
+                    <div className="absolute bottom-1.5 left-2 px-1.5 py-0.5 rounded bg-stone-950/90 border border-stone-700 text-[9px] font-mono font-semibold text-amber-300 relative z-10 flex items-center gap-1">
+                      <span>📍 {dailyTheme.landmark}</span>
+                      <span className="text-stone-500">·</span>
+                      <span className="text-stone-300">
+                        {dailyTrack.direction === 'clockwise' ? '⟳ Clockwise' : '⟲ Anti-Clockwise'}
+                      </span>
                     </div>
                     <div className="absolute bottom-1.5 right-2 px-1.5 py-0.5 rounded bg-stone-950/90 border border-stone-700 text-[10px] font-mono text-stone-200 relative z-10">
                       {dailyTrack.sections?.length || dailyTrack.segments.join('').length} spaces
@@ -475,26 +467,6 @@ export const HomePage: React.FC<HomePageProps> = ({
               <Trophy className="w-4 h-4" />
               <span>Start Championship 🏆</span>
             </button>
-          </div>
-        </div>
-
-        {/* Feature summary row */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-stone-400 text-center text-[11px] pt-2 border-t border-stone-800/80">
-          <div className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-stone-900/50">
-            <span className="text-amber-400">🎲</span>
-            <span>Standard 5d6 Dice</span>
-          </div>
-          <div className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-stone-900/50">
-            <span className="text-sky-400">🌀</span>
-            <span>Slipstream Passing</span>
-          </div>
-          <div className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-stone-900/50">
-            <span className="text-amber-400">⚡</span>
-            <span>Momentum Pips</span>
-          </div>
-          <div className="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-stone-900/50">
-            <span className="text-emerald-400">🛡️</span>
-            <span>Collision Blocking</span>
           </div>
         </div>
       </main>

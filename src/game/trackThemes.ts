@@ -5,7 +5,6 @@ export interface TrackTheme {
   landmark: string;
   locationDetails: string;
   weatherFlavour: string;
-  image: string;
   accentColor: string;
   accentHex: string;
   badgeBg: string;
@@ -36,7 +35,6 @@ export const TRACK_THEMES: Record<string, TrackTheme> = {
     landmark: 'Mount Panorama',
     locationDetails: 'Blue Mountains & The Cutting · Bathurst, NSW',
     weatherFlavour: 'Golden Hour Sunset · 26°C · Track Temp 41°C',
-    image: '/src/assets/images/backdrop_bathurst_1792182799477.jpg',
     accentColor: 'amber-400',
     accentHex: '#f59e0b',
     badgeBg: 'bg-amber-500/20',
@@ -65,7 +63,6 @@ export const TRACK_THEMES: Record<string, TrackTheme> = {
     landmark: 'Kent Countryside',
     locationDetails: 'Pilgrims Drop, Druids & Dingle Dell · Kent, UK',
     weatherFlavour: 'British Afternoon · 19°C · Rolling Hills Breeze',
-    image: '/src/assets/images/backdrop_brands_hatch_1792182813874.jpg',
     accentColor: 'emerald-400',
     accentHex: '#10b981',
     badgeBg: 'bg-emerald-500/20',
@@ -94,7 +91,6 @@ export const TRACK_THEMES: Record<string, TrackTheme> = {
     landmark: 'Port Hercules Marina',
     locationDetails: 'Monte-Carlo Riviera & Yacht Harbour · Monaco',
     weatherFlavour: 'Mediterranean Sun · 24°C · Azure Sea Breeze',
-    image: '/src/assets/images/backdrop_monaco_1792182830257.jpg',
     accentColor: 'sky-400',
     accentHex: '#38bdf8',
     badgeBg: 'bg-sky-500/20',
@@ -123,7 +119,6 @@ export const TRACK_THEMES: Record<string, TrackTheme> = {
     landmark: 'The Brickyard',
     locationDetails: 'Yard of Bricks & Pagoda · Indianapolis, IN',
     weatherFlavour: 'Summer Sunshine · 29°C · Clear & Fast Track',
-    image: '/src/assets/images/backdrop_indianapolis_1792182829987.jpg',
     accentColor: 'red-500',
     accentHex: '#ef4444',
     badgeBg: 'bg-red-500/20',
@@ -154,7 +149,6 @@ export const DEFAULT_THEME: TrackTheme = {
   landmark: 'Grand Prix Arena',
   locationDetails: 'International Autodrome Grand Prix Facility',
   weatherFlavour: 'Race Day Conditions · 22°C · Dry Track',
-  image: '/src/assets/images/backdrop_brands_hatch_1792182813874.jpg',
   accentColor: 'amber-400',
   accentHex: '#f59e0b',
   badgeBg: 'bg-amber-500/20',

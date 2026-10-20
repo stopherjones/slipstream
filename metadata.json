@@ -1,6 +1,6 @@
 {
   "name": "Slipstream Tactical Racer",
-  "description": "A fast-paced tactical dice and card racing game with 4-player AI grid, slipstream drafting, momentum management, and corner tactics.",
+  "description": "A fast-paced tactical dice racing game with 4-player AI grid, slipstream drafting, inside line racing, and corner tactics.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
